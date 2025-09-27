@@ -7,15 +7,19 @@ class StockfishCORSHandler(SimpleHTTPRequestHandler):
     """HTTP handler with CORS and correct MIME types for Stockfish assets."""
 
     def end_headers(self):
-        # CORS (restrict to chess.com; adjust if you need others)
-        self.send_header("Access-Control-Allow-Origin", "https://www.chess.com")
+        # CORS (loosened to allow any origin)
+        self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Headers", "*")
+        # Optionally expose headers and allow timing
+        self.send_header("Access-Control-Expose-Headers", "*")
+        self.send_header("Timing-Allow-Origin", "*")
 
-        # SharedArrayBuffer related headers (uncomment if needed by your client)
+        # Resource policy: explicitly allow cross-origin usage (e.g., as a Worker script)
+        self.send_header("Cross-Origin-Resource-Policy", "cross-origin")
+        # SharedArrayBuffer related headers (uncomment only if your client page is cross-origin isolated)
         # self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
         # self.send_header("Cross-Origin-Opener-Policy", "same-origin")
-        # self.send_header("Cross-Origin-Resource-Policy", "cross-origin")
 
         # Correct MIME for WASM and JS
         if self.path.endswith(".wasm"):
@@ -28,9 +32,9 @@ class StockfishCORSHandler(SimpleHTTPRequestHandler):
     def do_OPTIONS(self):
         # Preflight handler for CORS
         self.send_response(200)
-        self.send_header("Access-Control-Allow-Origin", "https://www.chess.com")
+        self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Headers", "*")
         self.send_header("Access-Control-Max-Age", "86400")
         self.end_headers()
 
