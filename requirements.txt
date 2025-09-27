@@ -1,0 +1,4 @@
+# This project uses only Python's standard library; no external packages are required.
+# If you add third-party libraries in the future, list them here, e.g.:
+# flask==3.0.0
+# requests>=2.32.0
